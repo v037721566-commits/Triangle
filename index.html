@@ -26,6 +26,7 @@ svg{width:100%;height:auto;display:block}
 label{display:flex;flex-direction:column;font-size:16px;color:var(--sub);gap:4px}
 input{width:100%;font-size:22px;padding:12px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);outline:none;-webkit-appearance:none}
 input:focus{border-color:var(--accent)}
+.un{font-size:17px;color:var(--sub);text-align:center}
 input.auto{color:var(--auto);font-weight:700}
 .row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:17px;color:var(--sub);flex-wrap:wrap}
 select{font-size:18px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
@@ -49,9 +50,9 @@ a.lnk{display:block;text-align:center;color:var(--accent);font-size:17px;margin-
 
 <div class="card">
   <div class="grid">
-    <label>角度 a（°）<input id="ang" inputmode="decimal" autocomplete="off" placeholder="60"></label>
-    <label>高 A（<span class="u">公尺</span>）<input id="hA" inputmode="decimal" autocomplete="off" placeholder="100"></label>
-    <label>底 B（<span class="u">公尺</span>）<input id="bB" inputmode="decimal" autocomplete="off" placeholder="115"></label>
+    <label>角度 a<input id="ang" inputmode="decimal" autocomplete="off"><small class="un">度</small></label>
+    <label>高 A<input id="hA" inputmode="decimal" autocomplete="off"><small class="un u">公尺</small></label>
+    <label>底 B<input id="bB" inputmode="decimal" autocomplete="off"><small class="un u">公尺</small></label>
   </div>
   <div class="row">單位
     <select id="unit"><option value="0">公尺</option><option value="1">呎</option><option value="2">浬</option><option value="3">公里</option></select>
@@ -82,7 +83,7 @@ $('unit').onchange=()=>{
   document.querySelectorAll('.u').forEach(e=>e.textContent=UN[nu].n);
   recompute();
 };
-$('clr').onclick=()=>{order=[];ids.forEach(i=>{$(i).value='';$(i).classList.remove('auto')});recompute()};
+$('clr').onclick=()=>{order=[];ids.forEach(i=>{$(i).value='';$(i).classList.remove('auto');$(i).blur()});recompute()};
 
 function onInput(id){
   const raw=$(id).value.trim();
