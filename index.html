@@ -45,13 +45,13 @@ a.lnk{display:block;text-align:center;color:var(--accent);font-size:14px;margin-
 </head>
 <body>
 <h1>三角函數</h1>
-<p class="hint">輸入任意 2 個值，第 3 個自動算出（綠色）。公式：tan a = (B ÷ 2) ÷ A</p>
+<p class="hint">輸入任意 2 個值，第 3 個自動算出（綠色）。a 為頂點角度。公式：tan(a/2) = (B ÷ 2) ÷ A</p>
 
 <div class="card"><svg id="fig" viewBox="0 0 320 230"></svg></div>
 
 <div class="card">
   <div class="grid">
-    <label>角度 a（°）<input id="ang" inputmode="decimal" autocomplete="off" placeholder="例 30"></label>
+    <label>角度 a（°）<input id="ang" inputmode="decimal" autocomplete="off" placeholder="例 60"></label>
     <label>高 A<input id="hA" inputmode="decimal" autocomplete="off" placeholder="例 100"></label>
     <label>底 B<input id="bB" inputmode="decimal" autocomplete="off" placeholder="例 115"></label>
   </div>
@@ -100,11 +100,11 @@ function recompute(){
   if(order.length<2){msg('請輸入任意 2 個數值');render(null);return}
   const v={ang:num('ang'),hA:num('hA'),bB:num('bB')};
   if(order.some(k=>v[k]===null)){msg('請輸入大於 0 的數字',true);render(null);return}
-  if(v.ang!==null&&v.ang>=90){msg('角度 a 必須小於 90°',true);render(null);return}
+  if(v.ang!==null&&v.ang>=180){msg('頂點角度 a 必須小於 180°',true);render(null);return}
   const miss=ids.find(i=>!order.includes(i));
-  if(miss==='bB')v.bB=2*v.hA*Math.tan(rad(v.ang));
-  else if(miss==='hA')v.hA=v.bB/(2*Math.tan(rad(v.ang)));
-  else v.ang=deg(Math.atan(v.bB/(2*v.hA)));
+  if(miss==='bB')v.bB=2*v.hA*Math.tan(rad(v.ang/2));
+  else if(miss==='hA')v.hA=v.bB/(2*Math.tan(rad(v.ang/2)));
+  else v.ang=2*deg(Math.atan(v.bB/(2*v.hA)));
   $(miss).value=+v[miss].toFixed(dp+2);
   $(miss).classList.add('auto');
   msg('');
@@ -115,7 +115,7 @@ function render(v){
   const tb=$('tb'),ex=$('ex');
   if(!v){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--sub)">輸入數值後顯示</td></tr>';ex.innerHTML='';draw(null);return}
   const dp=+$('dp').value;
-  const rows=[['a',v.ang],['底角 90°−a',90-v.ang],['頂角 2a',2*v.ang]];
+  const rows=[['頂角 a',v.ang],['半頂角 a/2',v.ang/2],['底角 90°−a/2',90-v.ang/2]];
   tb.innerHTML=rows.map(([n,d])=>{
     const r=rad(d),s=Math.sin(r),c=Math.cos(r);
     const t=Math.abs(c)<1e-9?Infinity:s/c, ct=Math.abs(s)<1e-9?Infinity:c/s;
@@ -128,13 +128,13 @@ function render(v){
 
 function draw(v){
   const W=320,H=230,p=34;
-  const a=v?v.ang:30, A=v?v.hA:100, B=v?v.bB:2*100*Math.tan(rad(30));
+  const a=v?v.ang:60, A=v?v.hA:100, B=v?v.bB:2*100*Math.tan(rad(30));
   const s=Math.min((W-2*p)/B,(H-2*p-6)/A);
   const cx=W/2, bot=H-p-4, top=bot-A*s, hw=B*s/2;
   const col='var(--accent)', tx='var(--text)', sub='var(--sub)';
-  const r=Math.min(34,A*s*0.4), ar=rad(a);
-  const p1=[cx,top+r], p2=[cx-r*Math.sin(ar),top+r*Math.cos(ar)];
-  const lab=[cx-(r+13)*Math.sin(ar/2),top+(r+13)*Math.cos(ar/2)];
+  const r=Math.min(34,A*s*0.4), ar=rad(a/2);
+  const p1=[cx-r*Math.sin(ar),top+r*Math.cos(ar)], p2=[cx+r*Math.sin(ar),top+r*Math.cos(ar)];
+  const lab=[cx,top+r+14];
   const f=n=>+n.toFixed(2);
   const T=(x,y,t,c,sz,anc)=>`<text x="${x}" y="${y}" text-anchor="${anc||'middle'}" dominant-baseline="middle" font-size="${sz||14}" font-weight="600" fill="${c}">${t}</text>`;
   $('fig').innerHTML=
@@ -142,11 +142,11 @@ function draw(v){
    `<polygon points="${cx-hw},${bot} ${cx+hw},${bot} ${cx},${top}" fill="rgba(10,132,255,.12)" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`+
    `<line x1="${cx}" y1="${top}" x2="${cx}" y2="${bot}" stroke="${sub}" stroke-width="1.8" stroke-dasharray="5 4"/>`+
    `<path d="M${cx},${bot-9} L${cx+9},${bot-9} L${cx+9},${bot}" fill="none" stroke="${sub}" stroke-width="1.5"/>`+
-   `<path d="M${p1[0]},${p1[1]} A${r},${r} 0 0 1 ${p2[0]},${p2[1]}" fill="none" stroke="${tx}" stroke-width="1.8"/>`+
+   `<path d="M${p1[0]},${p1[1]} A${r},${r} 0 0 0 ${p2[0]},${p2[1]}" fill="none" stroke="${tx}" stroke-width="1.8"/>`+
    `</g>`+
-   T(lab[0],lab[1]+1,'a',tx,15)+
+   `<text x="${lab[0]}" y="${lab[1]}" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="${tx}" stroke="var(--card)" stroke-width="4" paint-order="stroke">a</text>`+
    (v?T(cx,top-14,f(v.ang)+'°',sub,12):'')+
-   T(cx+8,(top+bot)/2,'A'+(v?' = '+f(A):''),tx,14,'start')+
+   T(cx+8,(top+bot)/2+10,'A'+(v?' = '+f(A):''),tx,14,'start')+
    T(cx,bot+18,'B'+(v?' = '+f(B):''),tx,14);
 }
 render(null);
